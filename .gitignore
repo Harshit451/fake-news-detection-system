@@ -7,6 +7,9 @@ venv/
 .venv/
 env/
 
+# Editor settings
+.vscode/
+
 # Dataset files are large (about 230 MB in total) and stay out of git.
 # Get the data from the original source and put the files in dataset/.
 dataset/*.csv
