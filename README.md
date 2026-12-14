@@ -38,6 +38,26 @@ The app shows both models side by side, so you can compare them on the same text
 The second model saves its files as `model/fake_news_model_stripped.pkl` and
 `model/tfidf_vectorizer_stripped.pkl`, so the first model does not change.
 
+### Model comparison
+
+`compare_models.py` trains seven algorithms on the same 20,000 TF-IDF features
+and the same 80/20 split, so the numbers can be compared.
+
+| Model | Accuracy | Fake F1 | Real F1 | Macro F1 | Train time |
+|---|---|---|---|---|---|
+| Logistic Regression (used in the app) | 98.34 % | 0.982 | 0.985 | 0.983 | 0.5 s |
+| Multinomial Naive Bayes | 94.19 % | 0.937 | 0.946 | 0.942 | < 0.1 s |
+| Linear SVC | 98.68 % | 0.986 | 0.988 | 0.987 | 1.4 s |
+| SGD Classifier (hinge loss) | 98.52 % | 0.984 | 0.986 | 0.985 | 0.2 s |
+| Passive Aggressive (SGD, pa1) | **98.77 %** | 0.987 | 0.989 | 0.988 | 0.3 s |
+| Decision Tree | 94.43 % | 0.939 | 0.949 | 0.944 | 80.9 s |
+| Random Forest (100 trees) | 97.50 % | 0.972 | 0.977 | 0.975 | 18.2 s |
+
+The script prints the table and also writes `model_comparison.csv`.
+The app still uses Logistic Regression. It is fast, it gives probabilities for
+the confidence display, and its weights are easy to read. The three models above
+98 % are close to each other, so the choice of model matters less than the data.
+
 ### Charts
 
 ![Fake and real article counts](fake_vs_real_news_dark.png)
@@ -138,6 +158,7 @@ python predict.py
 | `preprocessing.py` | Text cleaning. Used by training, the app and the scripts. |
 | `train.py` | Trains the model and the vectorizer, prints the results, saves the `.pkl` files. |
 | `train_stripped_model.py` | Trains the second model, without the 59 source and topic words. Saves the `*_stripped.pkl` files. |
+| `compare_models.py` | Trains seven algorithms on the same features and prints the comparison table. Writes `model_comparison.csv`. |
 | `predict.py` | Command line prediction. |
 | `export_clean_data.py` | Writes the cleaned data to `dataset/fake_only_content.csv` and `dataset/true_only_content.csv`. Uses the same steps as `train.py`. |
 | `check_raw_dataset.py` | Prints the row counts of the raw data. |

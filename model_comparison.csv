@@ -1,0 +1,8 @@
+Model,Accuracy %,Fake precision,Fake recall,Fake F1,Real precision,Real recall,Real F1,Macro F1,Train time s
+Logistic Regression (C=2.0),98.34,0.988,0.976,0.982,0.98,0.99,0.985,0.983,0.5
+Multinomial Naive Bayes,94.19,0.934,0.939,0.937,0.949,0.944,0.946,0.942,0.0
+Linear SVC,98.68,0.991,0.98,0.986,0.983,0.993,0.988,0.987,1.4
+SGD Classifier (hinge),98.52,0.993,0.975,0.984,0.979,0.994,0.986,0.985,0.2
+Passive Aggressive (SGD),98.77,0.99,0.983,0.987,0.986,0.992,0.989,0.988,0.3
+Decision Tree,94.43,0.94,0.938,0.939,0.948,0.95,0.949,0.944,80.9
+Random Forest (100 trees),97.5,0.986,0.959,0.972,0.966,0.989,0.977,0.975,18.2
