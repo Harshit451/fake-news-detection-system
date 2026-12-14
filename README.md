@@ -116,14 +116,32 @@ python predict.py
 | `graph.py` | Bar chart of fake and real article counts. |
 | `article_length_boxplot.py` | Box plot that compares the article length (word count) of fake and real news. Writes `article_length_boxplot.png`. |
 | `pie_chart.py` | Pie chart of fake and real article counts. |
+| `source_word_ablation.py` | Measures how far the accuracy falls when source words, and then source and topic words, are removed. Saves nothing. |
 | `requirements.txt` | Python packages. |
 
 ## Limits
 
-- **The model learns the news source, not only the writing style.**
-  Words such as `reuters` appear in 23 % of the real articles and in 1.4 % of
-  the fake articles. Words such as `video`, `image` and `featured` are common in
-  the fake articles. So a high score can come from where the text was published.
+- **The model learns the publisher and the topic, not the truth of the article.**
+  Words such as `reuters` appear in 23 % of the real articles and in 1.2 % of
+  the fake articles. Words such as `image` (49 % fake, 1.3 % real), `via`
+  (54 % / 2.2 %) and `featured` (44 % / 0.4 %) are common in the fake articles.
+  So a high score can come from where the text was published.
+  `source_word_ablation.py` measures this. It trains the model again with the
+  same data, split and settings, but first deletes the words from the text:
+
+  | Text used for training | Accuracy | Change |
+  |---|---|---|
+  | Baseline, all words | 98.34 % | - |
+  | Without `reuters` | 98.31 % | -0.03 points |
+  | Without 41 source words (publisher names and website words) | 98.13 % | -0.20 points |
+  | Without source words and political topic words | 97.76 % | -0.58 points |
+
+  The drop is small because the source words are only 259 of the 20,000 features
+  and only 3.5 % of the model weight. Other words carry the same information.
+  The fake file is political clickbait and the real file is Reuters wire news,
+  so the two files differ in topic and in style. This means 98 % is a good score
+  for this dataset, but it is not a measure of general skill. Articles from a
+  different website, or about a different subject, will score lower.
 - **Short text is not reliable.** A single headline can give a close result.
   Better results come from the headline plus the full body. The app shows a
   warning when the text has fewer than 15 words.
