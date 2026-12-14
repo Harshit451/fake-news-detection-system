@@ -17,31 +17,11 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score
 from sklearn.model_selection import train_test_split
 
-from preprocessing import combine_and_clean
-
-
-# Publisher names
-PUBLISHERS = ["reuters", "afp", "getty", "ap"]
-
-# Website and page boilerplate that fake news sites carry
-BOILERPLATE = [
-    "video", "videos", "image", "images", "photo", "photos", "featured",
-    "watch", "watching", "via", "youtube", "twitter", "tweet", "tweets",
-    "facebook", "instagram", "screenshot", "screenshots", "click", "clicking",
-    "share", "sharing", "follow", "following", "subscribe", "read", "reading",
-    "advertisement", "advertisements", "ads", "com", "www", "http", "https",
-    "website", "site", "story", "stories", "post", "posted",
-]
-
-SOURCE_WORDS = PUBLISHERS + BOILERPLATE
-
-# Political words. The fake file is political clickbait and the real file is
-# Reuters wire news about the same period, so these words also leak the source.
-TOPIC = [
-    "trump", "clinton", "hillary", "obama", "gop", "republican",
-    "republicans", "democrat", "democrats", "president", "senate",
-    "congress", "washington", "election", "campaign",
-]
+from preprocessing import (
+    SOURCE_WORDS,
+    TOPIC_WORDS as TOPIC,
+    combine_and_clean,
+)
 
 
 def load_data() -> pd.DataFrame:
@@ -67,6 +47,14 @@ def strip_words(text: str, words) -> str:
     return re.sub(pattern, " ", text)
 
 
+def prepare(content, labels, words=None):
+    """Remove the words, then apply the same 10-word rule as train.py."""
+    if words:
+        content = content.map(lambda t: strip_words(t, words))
+    keep = content.str.split().str.len() >= 10
+    return content[keep].reset_index(drop=True), labels[keep].reset_index(drop=True)
+
+
 def run(content, labels, name: str) -> dict:
     X_train, X_test, y_train, y_test = train_test_split(
         content, labels, test_size=0.2, random_state=42, stratify=labels
@@ -85,7 +73,10 @@ def run(content, labels, name: str) -> dict:
     model.fit(X_train_tfidf, y_train)
 
     accuracy = accuracy_score(y_test, model.predict(X_test_tfidf))
-    print(f"{name:28s} accuracy {accuracy * 100:6.2f} %   features {X_train_tfidf.shape[1]}")
+    print(
+        f"{name:28s} accuracy {accuracy * 100:6.2f} %   "
+        f"rows {len(content)}   features {X_train_tfidf.shape[1]}"
+    )
     return {"name": name, "accuracy": accuracy, "model": model, "vectorizer": vectorizer}
 
 
@@ -105,19 +96,14 @@ def main():
         print(f"  {word:10s} fake {fake_share:6.1%}   real {real_share:6.1%}")
     print()
 
-    baseline = run(content, labels, "Baseline")
+    baseline = run(*prepare(content, labels), "Baseline")
 
-    no_reuters = run(
-        content.map(lambda t: strip_words(t, ["reuters"])), labels, "No 'reuters'"
-    )
+    no_reuters = run(*prepare(content, labels, ["reuters"]), "No 'reuters'")
 
-    no_source = run(
-        content.map(lambda t: strip_words(t, SOURCE_WORDS)), labels, "No source words"
-    )
+    no_source = run(*prepare(content, labels, SOURCE_WORDS), "No source words")
 
     no_topic = run(
-        content.map(lambda t: strip_words(t, SOURCE_WORDS + TOPIC)),
-        labels,
+        *prepare(content, labels, SOURCE_WORDS + TOPIC),
         "No source + no topic words",
     )
 

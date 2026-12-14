@@ -20,6 +20,24 @@ that it did not see during training.
 
 Split: 80 % train / 20 % test, `random_state=42`, stratified by label.
 
+### Second model, without source and topic words
+
+`train_stripped_model.py` trains a second model. It deletes 59 words from the
+text before the TF-IDF step: publisher words (`reuters`, `afp`, `getty`, `ap`),
+website words (`video`, `image`, `featured`, `via`, `twitter` and others) and
+political topic words (`trump`, `clinton`, `president` and others).
+
+| Metric | Value |
+|---|---|
+| Clean rows after removal | 39,023 |
+| Test accuracy | **97.85 %** |
+| Fake news precision / recall | 0.98 / 0.97 |
+| Real news precision / recall | 0.98 / 0.99 |
+
+The app shows both models side by side, so you can compare them on the same text.
+The second model saves its files as `model/fake_news_model_stripped.pkl` and
+`model/tfidf_vectorizer_stripped.pkl`, so the first model does not change.
+
 ## Dataset
 
 | File | Rows | Label |
@@ -105,9 +123,10 @@ python predict.py
 
 | File | What it does |
 |---|---|
-| `app.py` | Streamlit web app. Paste text, get a result with probabilities. |
+| `app.py` | Streamlit web app. Paste text, get a result from both models, side by side. |
 | `preprocessing.py` | Text cleaning. Used by training, the app and the scripts. |
 | `train.py` | Trains the model and the vectorizer, prints the results, saves the `.pkl` files. |
+| `train_stripped_model.py` | Trains the second model, without the 59 source and topic words. Saves the `*_stripped.pkl` files. |
 | `predict.py` | Command line prediction. |
 | `export_clean_data.py` | Writes the cleaned data to `dataset/fake_only_content.csv` and `dataset/true_only_content.csv`. Uses the same steps as `train.py`. |
 | `check_raw_dataset.py` | Prints the row counts of the raw data. |
@@ -133,8 +152,8 @@ python predict.py
   |---|---|---|
   | Baseline, all words | 98.34 % | - |
   | Without `reuters` | 98.31 % | -0.03 points |
-  | Without 41 source words (publisher names and website words) | 98.13 % | -0.20 points |
-  | Without source words and political topic words | 97.76 % | -0.58 points |
+  | Without 44 source words (publisher names and website words) | 98.28 % | -0.05 points |
+  | Without source words and political topic words (59 words) | 97.85 % | -0.49 points |
 
   The drop is small because the source words are only 259 of the 20,000 features
   and only 3.5 % of the model weight. Other words carry the same information.
