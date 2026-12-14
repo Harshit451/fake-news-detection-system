@@ -1,5 +1,5 @@
-import pandas as pd
 import matplotlib.pyplot as plt
+import pandas as pd
 
 # Load datasets
 fake = pd.read_csv("dataset/Fake.csv")
@@ -14,32 +14,33 @@ labels = ["Fake News", "Real News"]
 sizes = [fake_count, true_count]
 
 # Pie chart
-plt.figure(figsize=(7, 7))
-plt.pie(
+fig, ax = plt.subplots(figsize=(7, 7))
+
+ax.pie(
     sizes,
     labels=labels,
     autopct="%1.1f%%",
     startangle=90,
-    textprops={"color": "white"}
+    textprops={"color": "white", "fontsize": 13},
 )
 
-# Dark background
-plt.gca().set_facecolor("black")
-plt.gcf().set_facecolor("black")
+# Dark background, so the white labels and the white text stay visible
+fig.patch.set_facecolor("black")
+ax.set_facecolor("black")
 
-plt.title(
+ax.set_title(
     "Fake vs Real News Distribution",
     color="white",
-    fontsize=16
+    fontsize=16,
 )
 
 plt.tight_layout()
 
-# Save
+# Save with the same dark background as the figure
 plt.savefig(
     "fake_real_pie_chart.png",
     dpi=300,
-    facecolor="white"
+    facecolor="black",
 )
 
 plt.show()

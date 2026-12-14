@@ -114,6 +114,7 @@ python predict.py
 | `check_cleaned_dataset.py` | Prints the row counts after cleaning. |
 | `null_values.py` | Prints the missing value counts. |
 | `graph.py` | Bar chart of fake and real article counts. |
+| `article_length_boxplot.py` | Box plot that compares the article length (word count) of fake and real news. Writes `article_length_boxplot.png`. |
 | `pie_chart.py` | Pie chart of fake and real article counts. |
 | `requirements.txt` | Python packages. |
 
