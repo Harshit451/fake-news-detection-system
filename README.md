@@ -38,6 +38,17 @@ The app shows both models side by side, so you can compare them on the same text
 The second model saves its files as `model/fake_news_model_stripped.pkl` and
 `model/tfidf_vectorizer_stripped.pkl`, so the first model does not change.
 
+### Charts
+
+![Fake and real article counts](fake_vs_real_news_dark.png)
+
+![Share of fake and real articles](fake_real_pie_chart.png)
+
+![Article length for fake and real news](article_length_boxplot.png)
+
+The charts come from `graph.py`, `pie_chart.py` and `article_length_boxplot.py`.
+Each script reads `dataset/Fake.csv` and `dataset/True.csv` and writes its image.
+
 ## Dataset
 
 | File | Rows | Label |

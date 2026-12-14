@@ -1,8 +1,17 @@
 import matplotlib.pyplot as plt
+import pandas as pd
 
-# Dataset values
-news_types = ["Fake News", "Real News"]
-article_counts = [23481, 21417]
+
+# Read the counts from the dataset, so the chart always matches the data
+fake = pd.read_csv("dataset/Fake.csv", usecols=["title"])
+true = pd.read_csv("dataset/True.csv", usecols=["title"])
+
+noise_types = ["Fake News", "Real News"]
+article_counts = [len(fake), len(true)]
+
+print("Fake articles:", article_counts[0])
+print("Real articles:", article_counts[1])
+print("Total articles:", sum(article_counts))
 
 # Create figure
 fig, ax = plt.subplots(figsize=(8, 5))
@@ -13,10 +22,10 @@ ax.set_facecolor("black")
 
 # Both bars in blue
 bars = ax.bar(
-    news_types,
+    noise_types,
     article_counts,
     color="#4DA6FF",
-    width=0.55
+    width=0.55,
 )
 
 # Add values on top of bars
@@ -24,12 +33,12 @@ for bar in bars:
     height = bar.get_height()
     ax.text(
         bar.get_x() + bar.get_width() / 2,
-        height + 400,
+        height + max(article_counts) * 0.02,
         f"{int(height):,}",
         ha="center",
         color="white",
         fontsize=12,
-        fontweight="bold"
+        fontweight="bold",
     )
 
 # Title
@@ -38,7 +47,7 @@ ax.set_title(
     color="white",
     fontsize=16,
     fontweight="bold",
-    pad=15
+    pad=15,
 )
 
 # Labels
@@ -54,7 +63,7 @@ ax.grid(
     axis="y",
     linestyle="--",
     alpha=0.25,
-    color="white"
+    color="white",
 )
 
 # Borders
@@ -63,8 +72,8 @@ ax.spines["right"].set_visible(False)
 ax.spines["left"].set_color("white")
 ax.spines["bottom"].set_color("white")
 
-# Y-axis limit
-ax.set_ylim(0, 26000)
+# Leave room above the tallest bar
+ax.set_ylim(0, max(article_counts) * 1.15)
 
 plt.tight_layout()
 
@@ -73,7 +82,7 @@ plt.savefig(
     "fake_vs_real_news_dark.png",
     dpi=300,
     bbox_inches="tight",
-    facecolor="black"
+    facecolor="black",
 )
 
 plt.show()
