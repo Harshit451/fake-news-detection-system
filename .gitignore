@@ -1,4 +1,4 @@
-# Byte-compiled / cache files
+# Python cache files
 __pycache__/
 *.py[cod]
 
@@ -7,6 +7,10 @@ venv/
 .venv/
 env/
 
-# Large datasets or binary artifacts (uncomment if over 100 MB)
+# Dataset files are large (about 230 MB in total) and stay out of git.
+# Get the data from the original source and put the files in dataset/.
 dataset/*.csv
-model/*.pkl
+
+# Note: model/*.pkl is NOT ignored on purpose.
+# The two files are small (about 1 MB) and app.py loads them at startup,
+# so a person who clones the repo can run the app without training first.

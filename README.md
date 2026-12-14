@@ -1,31 +1,132 @@
-```
-Fake News Detection AIML Project
-├─ app.py
-├─ article_length_boxplot.png
-├─ check_cleaned_dataset.py
-├─ check_raw_dataset.py
-├─ dataset
-│  ├─ Fake.csv
-│  ├─ fake_only_content.csv
-│  ├─ True.csv
-│  └─ true_only_content.csv
-├─ export_clean_data.py
-├─ fake_real_pie_chart.png
-├─ fake_vs_real_news.png
-├─ fake_vs_real_news_dark.png
-├─ graph.py
-├─ model
-│  ├─ fake_news_model.pkl
-│  └─ tfidf_vectorizer.pkl
-├─ null_values.py
-├─ pie_chart.py
-├─ predict.py
-├─ preprocessing.py
-├─ README.md
-├─ requirements.txt
-├─ train.py
-└─ __pycache__
-   ├─ preprocessing.cpython-312.pyc
-   └─ preprocessing.cpython-313.pyc
+# Fake News Detection System
 
+A machine learning project that classifies a news article as **FAKE** or **REAL**.
+It uses TF-IDF text features and a Logistic Regression model, and it runs in a
+Streamlit web app.
+
+![Fake News Detection app](assets/app_screenshot.png)
+
+## Results
+
+The model was trained on 39,074 cleaned articles and tested on 7,815 articles
+that it did not see during training.
+
+| Metric | Value |
+|---|---|
+| Test accuracy | **98.34 %** |
+| Fake news precision / recall | 0.99 / 0.98 |
+| Real news precision / recall | 0.98 / 0.99 |
+| Macro F1 score | 0.98 |
+
+Split: 80 % train / 20 % test, `random_state=42`, stratified by label.
+
+## Dataset
+
+| File | Rows | Label |
+|---|---|---|
+| `dataset/Fake.csv` | 23,481 | 0 (fake) |
+| `dataset/True.csv` | 21,417 | 1 (real) |
+| Total before cleaning | 44,898 | |
+| Total after cleaning | 39,074 | |
+
+Cleaning removes 5,793 duplicate rows and rows with fewer than 10 words.
+The data has no missing values in the `title` and `text` columns.
+
+The CSV files are not in git, because they are about 230 MB in total.
+Download the Kaggle **Fake and Real News Dataset** and put `Fake.csv` and
+`True.csv` in the `dataset/` folder. Each file needs the columns
+`title`, `text`, `subject` and `date`.
+
+## How it works
+
+1. **Load** `Fake.csv` and `True.csv` and add the label column.
+2. **Clean** the text in `preprocessing.py`:
+   - remove the leading dateline, for example `WASHINGTON (Reuters) - `
+   - remove URLs and `@mentions`
+   - make the text lowercase
+   - keep only letters, digits and spaces
+   - join the title and the body into one `content` column
+3. **Vectorize** with TF-IDF: 1-2 word groups, 20,000 features, `max_df=0.7`,
+   `min_df=3`, English stop words removed.
+4. **Train** Logistic Regression with `C=2.0` and `max_iter=1000`.
+5. **Save** the model and the vectorizer as `.pkl` files in `model/`.
+6. **Predict** new text with the same cleaning function, so the app sees the
+   same kind of text as the training data.
+
+## Setup
+
+You need Python 3.10 or newer.
+
+```bash
+# 1. Go to the project folder
+cd fake-news-detection-system
+
+# 2. Create and start a virtual environment
+python -m venv venv
+# Windows
+venv\Scripts\activate
+# macOS or Linux
+source venv/bin/activate
+
+# 3. Install the packages
+pip install -r requirements.txt
 ```
+
+Run the app:
+
+```bash
+streamlit run app.py
+```
+
+Then open http://127.0.0.1:8501 in your browser. Type a headline and the article
+text, then click **Detect News**.
+
+Run the app from the project root. The app loads `model/fake_news_model.pkl`
+and `model/tfidf_vectorizer.pkl` with a relative path.
+
+### Train the model again (optional)
+
+The trained model is already in `model/`, so you do not need this step.
+
+```bash
+python train.py
+```
+
+This prints the accuracy, the classification report and the confusion matrix,
+then it writes new `.pkl` files into `model/`.
+
+### Command line prediction (optional)
+
+```bash
+python predict.py
+```
+
+## Project files
+
+| File | What it does |
+|---|---|
+| `app.py` | Streamlit web app. Paste text, get a result with probabilities. |
+| `preprocessing.py` | Text cleaning. Used by training, the app and the scripts. |
+| `train.py` | Trains the model and the vectorizer, prints the results, saves the `.pkl` files. |
+| `predict.py` | Command line prediction. |
+| `export_clean_data.py` | Writes the cleaned data to `dataset/fake_only_content.csv` and `dataset/true_only_content.csv`. Uses the same steps as `train.py`. |
+| `check_raw_dataset.py` | Prints the row counts of the raw data. |
+| `check_cleaned_dataset.py` | Prints the row counts after cleaning. |
+| `null_values.py` | Prints the missing value counts. |
+| `graph.py` | Bar chart of fake and real article counts. |
+| `pie_chart.py` | Pie chart of fake and real article counts. |
+| `requirements.txt` | Python packages. |
+
+## Limits
+
+- **The model learns the news source, not only the writing style.**
+  Words such as `reuters` appear in 23 % of the real articles and in 1.4 % of
+  the fake articles. Words such as `video`, `image` and `featured` are common in
+  the fake articles. So a high score can come from where the text was published.
+- **Short text is not reliable.** A single headline can give a close result.
+  Better results come from the headline plus the full body. The app shows a
+  warning when the text has fewer than 15 words.
+- **The app shows "uncertain" when the top probability is under 65 %.** The
+  wording is then near the decision boundary.
+- The project does not check the facts in an article. It only learns word
+  patterns from the training data.
